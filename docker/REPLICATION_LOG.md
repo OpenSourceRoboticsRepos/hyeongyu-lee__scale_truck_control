@@ -4,7 +4,7 @@ year: 2022
 repo: hyeongyu-lee__scale_truck_control
 url: https://github.com/hyeongyu-lee/scale_truck_control
 commit: 556de54
-paper: Cyclops: Open Platform for Scale Truck Platooning
+paper: "Cyclops: Open Platform for Scale Truck Platooning"
 languages: C++ (ROS nodes, Arduino/OpenCR firmware, Qt GUI)
 ros: ROS 1 Melodic upstream (replicated on ROS 1 Noetic)
 upstream_docker: none
@@ -12,15 +12,15 @@ replication_files: CLAUDE.md, Dockerfile, docker/patch_upstream.py, docker/run_d
 base_image: ros:noetic-ros-base-focal
 gpu_required: no (upstream uses CUDA on Jetson; replaced by the same CPU OpenCV calls)
 data: synthetic (lane images rendered through each truck's calibration/ROI; lidar gap and vehicle plant simulated); the upstream rosbags (3.6 GB each, Google Drive) were not used
-demo: 3-truck hardware-free platoon: unmodified scale_truck_control + LRC nodes per truck, the OpenCR velocity/gap controller compiled from the .ino sketches, the CRC, ZMQ radio/dish + UDP multicast on localhost, and a world simulator; replays paper Scenario 2 (1.0 m/s, gap 1.2->0.6 m) and Scenario 1 (LV 0.6->1.2 m/s, gap 1.2 m)
+demo: "3-truck hardware-free platoon: unmodified scale_truck_control + LRC nodes per truck, the OpenCR velocity/gap controller compiled from the .ino sketches, the CRC, ZMQ radio/dish + UDP multicast on localhost, and a world simulator; replays paper Scenario 2 (1.0 m/s, gap 1.2->0.6 m) and Scenario 1 (LV 0.6->1.2 m/s, gap 1.2 m)"
 run_command: docker build --progress=plain -t osrr/hyeongyu-lee__scale_truck_control:demo . && docker run --rm --cpus=3 --name osrr_cyclops -e ROS_DOMAIN_ID=271 -v /tmp/cyclops_out:/tmp/cyclops_out osrr/hyeongyu-lee__scale_truck_control:demo
 result: partial
-result_detail: Whole stack builds and runs CPU-only. Scenario 2 with the released code: gaps stay at 1.15 m vs a 0.6 m reference (RMS err 0.48/0.52 m) because the LV/FV branch test is inverted. With a one-line fix, FV1/FV2 gap RMS err is 0.008/0.037 m and both settle at 0.600 m (paper Fig. 8). Scenario 1: gap is 1.8 vs 1.2 m because of a static feed-forward. Lane steer sign is correct; ZMQ/UDP relay works.
-fixes: CPU replacements for cv::cuda lane pipeline (image copy only); CMake OpenCV 4.4@/usr/local -> system OpenCV 4, drop Boost python; libzmq 4.3.4 built with --enable-drafts + cppzmq 4.7.1 for RADIO/DISH; obstacle_detector messages-only build; generate messages before libraries (missing add_dependencies); build at -O0 (non-void functions without return segfault all nodes and the CRC at -O2); launch overrides: params/truck_info (never set upstream), params/ref_vel, LRC log path, console off; firmware emulator zero-initialises the uninitialised locals u/u_k in setSPEED
+result_detail: "Whole stack builds and runs CPU-only. Scenario 2 with the released code: gaps stay at 1.15 m vs a 0.6 m reference (RMS err 0.48/0.52 m) because the LV/FV branch test is inverted. With a one-line fix, FV1/FV2 gap RMS err is 0.008/0.037 m and both settle at 0.600 m (paper Fig. 8). Scenario 1: gap is 1.8 vs 1.2 m because of a static feed-forward. Lane steer sign is correct; ZMQ/UDP relay works."
+fixes: "CPU replacements for cv::cuda lane pipeline (image copy only); CMake OpenCV 4.4@/usr/local -> system OpenCV 4, drop Boost python; libzmq 4.3.4 built with --enable-drafts + cppzmq 4.7.1 for RADIO/DISH; obstacle_detector messages-only build; generate messages before libraries (missing add_dependencies); build at -O0 (non-void functions without return segfault all nodes and the CRC at -O2); launch overrides: params/truck_info (never set upstream), params/ref_vel, LRC log path, console off; firmware emulator zero-initialises the uninitialised locals u/u_k in setSPEED"
 image_size: 3.14 GB
 build_minutes: 2
 work_minutes: 75
-date: 2026-12-06
+date: "2026-12-06"
 ---
 
 ## Summary
