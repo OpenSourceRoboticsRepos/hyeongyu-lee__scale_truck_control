@@ -1,0 +1,102 @@
+<?xml version="1.0"?>
+<!-- Hardware-free 3-truck platoon: LV, FV1, FV2 each run the unmodified
+     scale_truck_control (Xavier) + LRC nodes from this repo, an emulated OpenCR
+     (firmware controller code extracted from etc/OpenCR/*.ino), sharing one
+     world simulator (plant, lidar gap, synthetic camera) and a ZMQ control center. -->
+<launch>
+  <arg name="scenario" default="s2"/>
+  <arg name="ref_vel" default="1.0"/>
+  <arg name="duration" default="62.0"/>
+  <arg name="out_dir" default="/tmp/cyclops_out"/>
+
+  <!-- ===== LV ===== -->
+  <group ns="lv">
+    <remap from="/usb_cam/image_raw" to="usb_cam/image_raw"/>
+    <remap from="/tracked_obstacles" to="tracked_obstacles"/>
+    <remap from="/lane_msg" to="lane_msg"/>
+    <remap from="/xav2lrc_msg" to="xav2lrc_msg"/>
+    <remap from="/lrc2xav_msg" to="lrc2xav_msg"/>
+    <remap from="/lrc2ocr_msg" to="lrc2ocr_msg"/>
+    <remap from="/ocr2lrc_msg" to="ocr2lrc_msg"/>
+    <rosparam command="load" ns="scale_truck_control" file="$(find scale_truck_control)/config/config.yaml"/>
+    <rosparam command="load" ns="scale_truck_control" file="$(find scale_truck_control)/config/LV.yaml"/>
+    <rosparam command="load" ns="LRC" file="$(find scale_truck_control)/config/lrc.yaml"/>
+    <rosparam command="load" ns="LRC" file="$(find scale_truck_control)/config/LV.yaml"/>
+    <!-- replication overrides (see docker/CLAUDE notes) -->
+    <rosparam ns="scale_truck_control" subst_value="true">
+      image_view: {enable_opencv: false, enable_console_output: false}
+      tcp_ip: {ip_addr: "tcp://127.0.0.1"}
+      params: {ref_vel: $(arg ref_vel)}
+    </rosparam>
+    <rosparam ns="LRC" subst_value="true">
+      params: {truck_info: 0}
+      LrcParams: {lrc_log_path: "$(arg out_dir)/lrc_lv_", enable_console_output: false}
+    </rosparam>
+    <node pkg="scale_truck_control" type="scale_truck_control" name="scale_truck_control" output="log"/>
+    <node pkg="scale_truck_control" type="LRC" name="LRC" output="log"/>
+    <node pkg="cyclops_sim" type="ocr_LV" name="opencr" output="log"/>
+  </group>
+
+  <!-- ===== FV1 ===== -->
+  <group ns="fv1">
+    <remap from="/usb_cam/image_raw" to="usb_cam/image_raw"/>
+    <remap from="/tracked_obstacles" to="tracked_obstacles"/>
+    <remap from="/lane_msg" to="lane_msg"/>
+    <remap from="/xav2lrc_msg" to="xav2lrc_msg"/>
+    <remap from="/lrc2xav_msg" to="lrc2xav_msg"/>
+    <remap from="/lrc2ocr_msg" to="lrc2ocr_msg"/>
+    <remap from="/ocr2lrc_msg" to="ocr2lrc_msg"/>
+    <rosparam command="load" ns="scale_truck_control" file="$(find scale_truck_control)/config/config.yaml"/>
+    <rosparam command="load" ns="scale_truck_control" file="$(find scale_truck_control)/config/FV1.yaml"/>
+    <rosparam command="load" ns="LRC" file="$(find scale_truck_control)/config/lrc.yaml"/>
+    <rosparam command="load" ns="LRC" file="$(find scale_truck_control)/config/FV1.yaml"/>
+    <!-- replication overrides (see docker/CLAUDE notes) -->
+    <rosparam ns="scale_truck_control" subst_value="true">
+      image_view: {enable_opencv: false, enable_console_output: false}
+      tcp_ip: {ip_addr: "tcp://127.0.0.1"}
+      params: {ref_vel: $(arg ref_vel)}
+    </rosparam>
+    <rosparam ns="LRC" subst_value="true">
+      params: {truck_info: 1}
+      LrcParams: {lrc_log_path: "$(arg out_dir)/lrc_fv1_", enable_console_output: false}
+    </rosparam>
+    <node pkg="scale_truck_control" type="scale_truck_control" name="scale_truck_control" output="log"/>
+    <node pkg="scale_truck_control" type="LRC" name="LRC" output="log"/>
+    <node pkg="cyclops_sim" type="ocr_FV1" name="opencr" output="log"/>
+  </group>
+
+  <!-- ===== FV2 ===== -->
+  <group ns="fv2">
+    <remap from="/usb_cam/image_raw" to="usb_cam/image_raw"/>
+    <remap from="/tracked_obstacles" to="tracked_obstacles"/>
+    <remap from="/lane_msg" to="lane_msg"/>
+    <remap from="/xav2lrc_msg" to="xav2lrc_msg"/>
+    <remap from="/lrc2xav_msg" to="lrc2xav_msg"/>
+    <remap from="/lrc2ocr_msg" to="lrc2ocr_msg"/>
+    <remap from="/ocr2lrc_msg" to="ocr2lrc_msg"/>
+    <rosparam command="load" ns="scale_truck_control" file="$(find scale_truck_control)/config/config.yaml"/>
+    <rosparam command="load" ns="scale_truck_control" file="$(find scale_truck_control)/config/FV2.yaml"/>
+    <rosparam command="load" ns="LRC" file="$(find scale_truck_control)/config/lrc.yaml"/>
+    <rosparam command="load" ns="LRC" file="$(find scale_truck_control)/config/FV2.yaml"/>
+    <!-- replication overrides (see docker/CLAUDE notes) -->
+    <rosparam ns="scale_truck_control" subst_value="true">
+      image_view: {enable_opencv: false, enable_console_output: false}
+      tcp_ip: {ip_addr: "tcp://127.0.0.1"}
+      params: {ref_vel: $(arg ref_vel)}
+    </rosparam>
+    <rosparam ns="LRC" subst_value="true">
+      params: {truck_info: 2}
+      LrcParams: {lrc_log_path: "$(arg out_dir)/lrc_fv2_", enable_console_output: false}
+    </rosparam>
+    <node pkg="scale_truck_control" type="scale_truck_control" name="scale_truck_control" output="log"/>
+    <node pkg="scale_truck_control" type="LRC" name="LRC" output="log"/>
+    <node pkg="cyclops_sim" type="ocr_FV2" name="opencr" output="log"/>
+  </group>
+
+  <node pkg="cyclops_sim" type="control_center" name="control_center" output="screen"/>
+  <node pkg="cyclops_sim" type="world_sim.py" name="world_sim" output="screen" required="true">
+    <param name="scenario" value="$(arg scenario)"/>
+    <param name="duration" value="$(arg duration)"/>
+    <param name="out_dir" value="$(arg out_dir)"/>
+  </node>
+</launch>

@@ -1,0 +1,15 @@
+<?xml version="1.0"?>
+<package format="2">
+  <name>cyclops_sim</name>
+  <version>0.0.1</version>
+  <description>Replication harness: OpenCR firmware emulator, control center and a 3-truck longitudinal world simulator for scale_truck_control (no hardware).</description>
+  <maintainer email="none@example.com">replication</maintainer>
+  <license>MIT</license>
+  <buildtool_depend>catkin</buildtool_depend>
+  <depend>roscpp</depend>
+  <depend>rospy</depend>
+  <depend>std_msgs</depend>
+  <depend>sensor_msgs</depend>
+  <depend>scale_truck_control</depend>
+  <depend>obstacle_detector</depend>
+</package>
