@@ -115,7 +115,8 @@ Output files: `platoon_<s>.csv` per run, synthetic camera PNGs and the LRC CSV l
 ## How to reproduce
 
 ```
-cd /data/ecervera/OSRR/ICRA/2022/repos/hyeongyu-lee__scale_truck_control
+git clone -b osrr-replication https://github.com/OpenSourceRoboticsRepos/hyeongyu-lee__scale_truck_control.git
+cd hyeongyu-lee__scale_truck_control
 docker build --progress=plain -t osrr/hyeongyu-lee__scale_truck_control:demo .
 docker run --rm --cpus=3 --name osrr_cyclops -e ROS_DOMAIN_ID=271 \
     -v /tmp/cyclops_out:/tmp/cyclops_out osrr/hyeongyu-lee__scale_truck_control:demo
